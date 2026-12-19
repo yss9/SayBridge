@@ -65,6 +65,21 @@ class HomeworkServiceTest {
         verify(homeworkRepository, never()).findSubmissionAttachments(7L, List.of());
     }
 
+    @Test
+    void keepsNullAttachmentUnderItsPostId() {
+        User student = new User();
+        student.setId(7L);
+        List<Long> ids = List.of(10L, 10L, 20L);
+        when(homeworkRepository.findSubmissionAttachments(7L, ids))
+                .thenReturn(List.of(projection(10L, null)));
+
+        Map<Long, String> result = homeworkService.getStudentSubmissionsMap(ids, student);
+
+        assertThat(result).containsOnlyKeys(10L);
+        assertThat(result.get(10L)).isNull();
+        verify(homeworkRepository).findSubmissionAttachments(7L, ids);
+    }
+
     private HomeworkAttachmentProjection projection(Long coursePostId, String attachmentUrl) {
         return new HomeworkAttachmentProjection() {
             @Override

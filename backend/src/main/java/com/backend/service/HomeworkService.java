@@ -81,13 +81,14 @@ public class HomeworkService {
             return Collections.emptyMap();
         }
 
-        return homeworkRepository.findSubmissionAttachments(currentUser.getId(), postIds).stream()
-                .collect(Collectors.toMap(
-                        HomeworkAttachmentProjection::getCoursePostId,
-                        HomeworkAttachmentProjection::getAttachmentUrl,
-                        (first, ignored) -> first,
-                        LinkedHashMap::new
-                ));
+        Map<Long, String> result = new LinkedHashMap<>();
+        for (HomeworkAttachmentProjection row : homeworkRepository.findSubmissionAttachments(currentUser.getId(), postIds)) {
+            Long postId = row.getCoursePostId();
+            if (!result.containsKey(postId)) {
+                result.put(postId, row.getAttachmentUrl());
+            }
+        }
+        return result;
     }
 
     public List<HomeworkSubmissionDto> getPostSubmissionsDto(Long coursePostId) {
